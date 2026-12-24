@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070e26"><meta name="referrer" content="no-referrer">
+<title>星夜来信 · Merry Christmas</title>
+<style>/*STYLE*/</style></head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main id="ui">
+<header><small id="overline">✧　 D E C　 2 5　 ✧</small><h1>Merry Christmas</h1><p id="sub">有一份礼物，等你拆开</p></header>
+<button id="open"><span>拆开礼物　✧</span></button>
+<footer hidden id="foot"><p id="hint"></p><div id="bar"><button id="spread">展开相册</button><button id="cam">开启手势</button><button id="last" class="primary">看烟花</button></div></footer>
+<section id="end" hidden><small id="dear">✦　 FOR YOU　 ✦</small><div id="wish"></div><button id="again">再看一次</button></section>
+</main>
+<button id="sound" aria-label="背景音乐" aria-pressed="true">♫ 开</button>
+<button id="make"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 4-5 5 6"/></svg><span id="makeText">上传照片 · 定制</span></button>
+<button hidden id="resume">继续制作</button>
+<div id="notice" role="status" hidden></div>
+<dialog id="view"><img id="pic" alt="回忆"><p id="words"></p><button id="prev">上一张</button> <button id="close">收好</button> <button id="next">下一张</button></dialog>
+<dialog id="edit">
+<div class="row"><h2>定制你的圣诞树</h2><button class="cross" id="cancel" aria-label="关闭制作窗口">×</button></div>
+<div class="fields">
+<label>送给谁<input id="recipient" maxlength="14" placeholder="对方的昵称"></label>
+<label>链接后缀<input id="slug" maxlength="22" placeholder="如 xiaoyu" autocapitalize="off" spellcheck="false"></label>
+</div>
+<label class="upload">＋　上传照片 <span id="count">0 / 8</span><input id="files" type="file" multiple accept="image/*"></label>
+<div id="list"></div>
+<p id="fileMsg">可以分次添加。不选照片时使用冬夜插画。</p>
+<label>开场白<input id="intro" maxlength="22" value="有一份礼物，等你拆开"></label>
+<label>烟花下的祝福<textarea id="msg" rows="2" maxlength="120">圣诞快乐！
+愿你每次抬头，都能看见喜欢的星星。</textarea></label>
+<p>照片会缩小。点生成后，照片和文字加密上传，链接有效 30 天。后缀可见，请用昵称。拿到完整链接的人都能看。</p>
+<div id="status" role="status"></div>
+<div class="actions"><button id="preview">先预览</button><button id="save" class="primary">生成专属链接</button></div>
+<button class="text" id="offline">仅导出离线 HTML</button>
+</dialog>
+<dialog id="share">
+<div class="row"><h2>礼物准备好了</h2><button class="cross" id="dismiss" aria-label="关闭分享">×</button></div>
+<p id="linkFor"></p>
+<img id="qr" alt="这份礼物的专属二维码">
+<input id="url" readonly aria-label="完整链接">
+<div class="actions"><button id="visit">打开看看</button><button class="primary" id="copy">复制链接</button></div>
+<p id="copied" role="status">请转发完整链接或保存二维码，链接后半段是打开礼物的钥匙。</p>
+<button id="back" class="text">继续编辑</button><button id="new" class="text">制作下一份</button>
+<button id="remove" class="text">撤回这份礼物</button>
+</dialog>
+<video muted playsinline></video><audio id="music" loop preload="auto" src="noel.mp3"></audio>
+<script id="data" type="application/json">{"intro":"有一份礼物，等你拆开","msg":"圣诞快乐！\n愿你每次抬头，都能看见喜欢的星星。","photos":[]}</script>
+<script>/*SCRIPT*/</script></body></html>
