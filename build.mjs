@@ -1,9 +1,11 @@
+import subsetFont from 'subset-font'
 import {readFileSync as read,writeFileSync as write,copyFileSync} from 'node:fs'
 import {build} from 'esbuild'
 import {createHash} from 'node:crypto'
 const base='node_modules/@fontsource/great-vibes/',mp='node_modules/@mediapipe/tasks-vision/'
 const str=f=>read(f,'utf8')
-const style=str('web/style.css').replace('FONTFILE','data:font/woff2;base64,'+read(base+'files/great-vibes-latin-400-normal.woff2').toString('base64'))
+const titleFont=await subsetFont(read(base+'files/great-vibes-latin-400-normal.woff2'),'Merry Christmas',{targetFormat:'woff2'})
+const style=str('web/style.css').replace('FONTFILE','data:font/woff2;base64,'+titleFont.toString('base64'))
 const files=['vision_bundle.mjs',...['vision_wasm_internal','vision_wasm_nosimd_internal'].flatMap(file=>['.wasm','.js'].map(ext=>'wasm/'+file+ext))]
 for(const file of files)copyFileSync(mp+file,'vision/'+file.split('/').pop())
 const hashes=Object.fromEntries([...files.map(f=>f.split('/').pop()),'hand.task'].map(name=>[name,createHash('sha256').update(read('vision/'+name)).digest('hex')]))

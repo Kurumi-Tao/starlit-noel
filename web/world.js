@@ -183,7 +183,11 @@ function scenery(){
 function resize(){
  W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2,2250/Math.max(W,H));S=Math.min(W,H)
  cx=W/2;floorY=H*(H<550?.765:.774)
- h=Math.min(H*(W<620?.54:.541),W*1.04);topY=floorY-h
+ // Leave space for the hosting badge even before it loads.
+ if(W<=780&&H>480)floorY-=Math.max(0,76-H*(H<=675?.027:.035))
+ h=Math.min(H*(W<620?.54:.541),W*1.04)
+ if(W<=780&&H>480)h=Math.min(h,(floorY-H*.175)/1.11)
+ topY=floorY-h
  C.width=bg.width=Math.round(W*D);C.height=bg.height=Math.round(H*D)
  for(let c of [g,b])c.setTransform(D,0,0,D,0,0)
  scenery();g.drawImage(bg,0,0,W,H)
@@ -382,11 +386,11 @@ function tree(age){
 function gallery(age){
  const n=photos.length
  hit=[];if(!n)return
- let cols=W>H?Math.min(4,n):Math.min(n,n>6?3:2),rows=Math.ceil(n/cols),cell=Math.min(W*.92/cols,H*.61/rows,252)
+ let cols=W>H?Math.min(4,n):Math.min(n,n>6?3:2),rows=Math.ceil(n/cols),cell=Math.min(W*.92/cols,Math.min(H*.61,floorY-H*.15)/rows,252)
  photos.forEach(({im},i)=>{
   let row=Math.floor(i/cols),count=Math.min(cols,n-row*cols),y=n===1?.52:.225+.63*i/(n-1),a=treeRot+i*2.4
   let x=cx+h*y*.333*Math.sin(a),Y=topY+y*h,w=h*(n<4?.139:.099)
-  x+=(cx+(i%cols-(count-1)/2)*cell-x)*scatter;Y+=(H*.466+(row-(rows-1)/2)*cell-Y)*scatter;w+=(cell*.84-w)*scatter
+  x+=(cx+(i%cols-(count-1)/2)*cell-x)*scatter;Y+=((floorY+H*.15)*.5+(row-(rows-1)/2)*cell-Y)*scatter;w+=(cell*.84-w)*scatter
   w*=clamp((age-.86-i*.075)*2.6)
   if(!w||!im.naturalWidth)return
   hit.push({x,y:Y,w,i})

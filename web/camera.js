@@ -46,13 +46,8 @@ async function bytes(name,fast,signal){
   const head=get(fast)
   // Start site copy immediately on failure, or after a slow first response.
   if(!Promise.any)return await head.catch(fallback)
-  const delayed=Promise.race([head.catch(()=>null),new Promise(ok=>setTimeout(ok,2200))]).then(result=>result||fallback())
-  const routes=[head,delayed]
-  if(name==='hand.task'){
-   const cdn='https://testingcf.jsdelivr.net/gh/Kurumi-Tao/starlit-noel@6fc3fc8/vision/hand.task'
-   routes.push(new Promise(ok=>setTimeout(ok,4800)).then(()=>get(cdn)))
-  }
-  return await Promise.any(routes)
+  const delayed=Promise.race([head.catch(()=>null),new Promise(ok=>setTimeout(ok,1200))]).then(result=>result||fallback())
+  return await Promise.any([head,delayed])
  }finally{signal.removeEventListener('abort',cancel);ac.abort()}
 }
 async function loadVision(signal){

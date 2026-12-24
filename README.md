@@ -2,7 +2,7 @@
 
 只读的互动圣诞树。点亮灯串、滑动旋转，双指展开星光或查看照片，再看烟花下的祝福。
 
-[鎏金](https://kurumi-tao.github.io/starlit-noel/) · [冰蓝](https://kurumi-tao.github.io/starlit-noel/?scene=ice) · [玫瑰](https://kurumi-tao.github.io/starlit-noel/?scene=rose)
+[鎏金](https://noel-starlake-1225.netlify.app/) · [冰蓝](https://noel-starlake-1225.netlify.app/?scene=ice) · [玫瑰](https://noel-starlake-1225.netlify.app/?scene=rose)
 
 ## 相机
 
@@ -14,6 +14,6 @@
 
 ## 构建
 
-使用 Node 22+ 执行 npm ci 和 node build.mjs，随后在本地通过静态服务器预览。部署 HTTPS 时发布 index.html、noel.mp3、vision 目录和 THIRD_PARTY.txt。浏览器首次开启手势时加载 MediaPipe，模型和运行库有同源备份，下载的模型和 WASM 按构建摘要校验。第三方下载不可用时仍可使用同源备份和不依赖外部模型的轮廓识别。
+使用 Node 22+ 执行 npm ci 和 node build.mjs，随后在本地通过静态服务器预览。向独立站发布时先运行 python3 package_site.py，部署生成的静态 ZIP。上架内容仅含 index.html、noel.mp3、识别资源、第三方说明和缓存规则。浏览器首次开启手势时加载 MediaPipe，模型和运行库有同源备份，下载的模型和 WASM 按构建摘要校验。第三方下载不可用时仍可使用同源备份和不依赖外部模型的轮廓识别。
 
 自行部署时使用独立的 Supabase 项目，应用 backend/cards.sql，并从 backend/index.ts 部署 noel-gift 函数。配置服务端 NOEL_ISSUER_SHA256 为制作凭证的 SHA-256 摘要，前端在 web/share.js 里指定自己的读取接口。保管好凭证和密钥。页面不提供上传和生成入口。

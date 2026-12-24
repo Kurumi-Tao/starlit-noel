@@ -43,3 +43,19 @@ dialog::backdrop{background:#020713bd;backdrop-filter:blur(7px)}
 @media(max-height:675px){#first,footer{bottom:max(2.7%,env(safe-area-inset-bottom))}#open{padding:10px 25px}#hint,#sub{font-size:13px;margin-bottom:1.2vh}#bar button{padding:9px 12px}}
 @media(max-height:480px){#first,footer{bottom:2.7%}#hint,#sub{position:absolute;bottom:1vh;left:3vw;max-width:20vw;font-size:12px}#open,#bar button{padding:7px 13px;font-size:13px}header{top:2%}small{font-size:10px}#end{top:57%}#sound{top:8px}#monitor{width:90px}}
 #monitor.simple:after{content:"";position:absolute;top:0;left:0;width:29%;aspect-ratio:1;margin:34%;border:1px solid #ffefa7;border-radius:50%;box-shadow:0 0 4px #03181c}
+@media(max-width:780px) and (min-height:481px){
+ #first,footer{bottom:max(76px,env(safe-area-inset-bottom))}
+}
+@media(max-width:780px) and (max-height:675px){
+ header{top:2.7%}
+ h1{font-size:min(11vw,7.6vh)}
+}
+@media(max-width:780px) and (max-height:480px){
+ #first,footer{bottom:12px;left:0;width:calc(100% - 210px)}
+ #hint,#sub{position:static;max-width:94%;font-size:11px}
+ #bar{gap:5px}#bar button{padding:8px;font-size:12px;letter-spacing:0}
+}
+@media(max-width:475px) and (max-height:480px){
+ #first,footer{left:0;width:100%;bottom:68px}
+ #hint,#sub{display:none}
+}
