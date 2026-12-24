@@ -47,7 +47,12 @@ async function bytes(name,fast,signal){
   // Start site copy immediately on failure, or after a slow first response.
   if(!Promise.any)return await head.catch(fallback)
   const delayed=Promise.race([head.catch(()=>null),new Promise(ok=>setTimeout(ok,2200))]).then(result=>result||fallback())
-  return await Promise.any([head,delayed])
+  const routes=[head,delayed]
+  if(name==='hand.task'){
+   const cdn='https://testingcf.jsdelivr.net/gh/Kurumi-Tao/starlit-noel@6fc3fc8/vision/hand.task'
+   routes.push(new Promise(ok=>setTimeout(ok,4800)).then(()=>get(cdn)))
+  }
+  return await Promise.any(routes)
  }finally{signal.removeEventListener('abort',cancel);ac.abort()}
 }
 async function loadVision(signal){
@@ -81,31 +86,43 @@ function classify(h,aspect){
  return ''
 }
 function track(id){
+ const simple=contourReader()
+ let opened=false,oldModel=model
  let previous='',frames=0,prevTime=-1,last=0,latched='',empty=0
  const update=now=>{
   if(id!==session)return
-  if(now-last>94&&video.readyState>=2&&video.videoWidth&&video.currentTime!==prevTime){
+  if(now-last>(model?94:115)&&video.readyState>=2&&video.videoWidth&&video.currentTime!==prevTime){
    prevTime=video.currentTime;last=now
    try{
-    let points=model.detectForVideo(video,performance.now()).landmarks[0]
-    const action=points?classify(points,video.videoWidth/video.videoHeight):''
-    $('tracking').textContent=({open:'张掌',fist:'握拳',pinch:'捏合'})[action]||(points?'已看到手':'请抬手入镜')
+    if(oldModel!==model){oldModel=model;frames=0;latched=''}
+    const points=model?.detectForVideo(video,performance.now()).landmarks[0]
+    let action=model?(points?classify(points,video.videoWidth/video.videoHeight):''):simple(video)
+    if(!model&&action==='fist'&&!opened&&!target)action=''
+    $('tracking').textContent=({open:'张掌',fist:'握拳',pinch:'捏合'})[action]||(points?'已看到手':model?'请抬手入镜':'掌心对准圆圈')
     if(!action){if(++empty>4)latched=''}else empty=0
     frames=action===previous?frames+1:1;previous=action
-    if(frames>=3&&action&&action!==latched){
+    if(frames>=(model?3:4)&&action&&action!==latched){
+      if(action==='open')opened=true
       latched=action
       if(action==='pinch'){if(photos.length)show($('view').open?idx+1:0);else spread(1-target)}
       if(action==='open'&&!$('view').open)spread(1)
       if(action==='fist'){if($('view').open)$('view').close();spread(0)}
     }
    }catch{
-    stopCam();model?.close();model=null
-    explain('识别中断，请重新开启手势。你也可以滑动旋转，点下方按钮展开。');return
+    if(model){
+     try{model.close()}catch{}model=null;guide()
+    }else{
+     stopCam();explain('相机画面中断，请重试，或用双指展开和收拢。');return
+    }
    }
   }
   scanID=requestAnimationFrame(update)
  }
  scanID=requestAnimationFrame(update)
+}
+function guide(){
+ $('monitor').classList.toggle('simple',!model)
+ $('hint').textContent=model?'张掌展开 · 握拳合拢'+(photos.length?' · 捏合看照片':''):'简易模式 · 对准掌心，张掌或握拳'
 }
 $('cam').onclick=async()=>{
  if(cameraOn){stopCam();return}
@@ -130,24 +147,23 @@ $('cam').onclick=async()=>{
   await video.play()
   if(id!==session)return
   clearTimeout(timer);phase='assets'
-  $('tracking').textContent='加载识别中';$('hint').textContent='首次加载手势资源，画面仅在本机处理'
-  timer=setTimeout(()=>{if(session===id){stopCam();explain('识别资源下载超时。请切换网络重试，或直接使用触屏操作。')}},90000)
+  $('cam').textContent='关闭手势'
+  guide();track(id)
+  timer=setTimeout(()=>{if(session===id)source?.abort()},90000)
   if(!model){
    if(!loading)loading=loadVision(signal).finally(()=>{loading=null})
    try{model=await loading}catch(err){if(id!==session)return;if(err.name==='AbortError'||err.message==='stopped')model=await loadVision(signal);else throw err}
   }
   if(id!==session)return
-  $('cam').textContent='关闭手势';$('hint').textContent='张掌展开 · 握拳合拢'+(photos.length?' · 捏合看照片':'')
-  track(id)
+  guide()
  }catch(e){
   if(session!==id)return
+  if(phase==='assets'){guide();return}
   stopCam()
-  let advice=phase==='assets'?'手势模型加载失败，请检查网络，并用新版 Safari 或 Chrome 重试。':'相机启动失败，请用手机系统浏览器重试。'
-  if(phase!=='assets'){
-   if(e.name==='NotAllowedError'||e.name==='SecurityError')advice='未获得相机权限。请在浏览器的网站设置中允许相机。微信中请点右上角菜单，选择在浏览器打开。'
-   if(e.name==='NotFoundError')advice='没有可用相机，仍可通过滑动和点按控制圣诞树。'
-   if(e.name==='NotReadableError')advice='无法使用摄像头，请关闭占用相机的应用再试。'
-  }
+  let advice='相机启动失败，请用手机系统浏览器重试。'
+  if(e.name==='NotAllowedError'||e.name==='SecurityError')advice='未获得相机权限。请在浏览器的网站设置中允许相机。微信中请点右上角菜单，选择在浏览器打开。'
+  if(e.name==='NotFoundError')advice='没有可用相机，仍可通过滑动和点按控制圣诞树。'
+  if(e.name==='NotReadableError')advice='无法使用摄像头，请关闭占用相机的应用再试。'
   explain(advice)
  }finally{clearTimeout(timer)}
 }
