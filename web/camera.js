@@ -29,7 +29,6 @@ document.onvisibilitychange=()=>{
  else if(state!=='gift')playMusic()
 }
 async function bytes(name,fast,signal,alternate){
-
  const ac=new AbortController()
  let cancel=()=>ac.abort()
  if(signal.aborted)throw Error('stopped')
@@ -58,25 +57,47 @@ async function bytes(name,fast,signal,alternate){
   return await Promise.any([pair,afterSlow(pair,5000,fallback)])
  }finally{signal.removeEventListener('abort',cancel);ac.abort()}
 }
+function objectURL(data,type='text/javascript'){
+ return URL.createObjectURL(new Blob([data],{type}))
+}
+async function loadRuntime(signal){
+ const name='vision_bundle.mjs'
+ const script=await bytes(name,new URL('../'+name,mirror),signal)
+ const src=objectURL(script)
+ try{return await import(src)}
+ finally{URL.revokeObjectURL(src)}
+}
 async function loadVision(signal){
- const {HandLandmarker,FilesetResolver}=await import(new URL('vision_bundle.mjs',base).href)
- const simd=await FilesetResolver.isSimdSupported()
- async function create(useSIMD,taskPromise){
-  const name=useSIMD?'vision_wasm_internal':'vision_wasm_nosimd_internal'
-  const [bin,task]=await Promise.all([bytes(name+'.wasm',mirror+name+'.wasm',signal),taskPromise])
-  const url=URL.createObjectURL(new Blob([bin],{type:'application/wasm'}))
+ // Model and runtime downloads overlap. All scripts, weights and WASM are checked
+ // against the local build before a blob URL is handed to the browser.
+ async function libraries(){
+  const {HandLandmarker,FilesetResolver}=await loadRuntime(signal)
+  const simd=await FilesetResolver.isSimdSupported()
+  async function read(useSIMD){
+   const name=useSIMD?'vision_wasm_internal':'vision_wasm_nosimd_internal'
+   const [js,bin]=await Promise.all(['.js','.wasm'].map(ext=>bytes(name+ext,mirror+name+ext,signal)))
+   return {js,bin,useSIMD}
+  }
+  let assets
+  try{assets=await read(simd)}
+  catch(e){if(!simd||signal.aborted)throw e;assets=await read(false)}
+  return {HandLandmarker,assets,read}
+ }
+ const [{HandLandmarker,assets,read},task]=await Promise.all([
+  libraries(),bytes('hand.task',modelURL,signal,'https://cdn.jsdelivr.net/npm/'+modelPath)
+ ])
+ async function create({js,bin}){
+  if(signal.aborted)throw Error('stopped')
+  const url=objectURL(bin,'application/wasm'),path=objectURL(js)
   try{
-   if(signal.aborted)throw Error('stopped')
-   const path=new URL(name+'.js',base).href
    return await HandLandmarker.createFromOptions({wasmLoaderPath:path,wasmBinaryPath:url},{
     baseOptions:{modelAssetBuffer:new Uint8Array(task),delegate:'CPU'},runningMode:'VIDEO',
     numHands:1,minHandDetectionConfidence:.46,minHandPresenceConfidence:.45,minTrackingConfidence:.45
    })
-  }finally{URL.revokeObjectURL(url)}
+  }finally{URL.revokeObjectURL(path);URL.revokeObjectURL(url)}
  }
- const task=bytes('hand.task',modelURL,signal,'https://cdn.jsdelivr.net/npm/'+modelPath)
- try{return await create(simd,task)}
- catch(error){if(!simd||signal.aborted)throw error;await task;return await create(false,task)}
+ try{return await create(assets)}
+ catch(error){if(!assets.useSIMD||signal.aborted)throw error;return await create(await read(false))}
 }
 function classify(h,aspect){
  const dist=(a,b)=>Math.hypot((h[a].x-h[b].x)*aspect,h[a].y-h[b].y)
