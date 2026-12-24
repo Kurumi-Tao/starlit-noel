@@ -187,6 +187,10 @@ function resize(){
  if(W<=780&&H>480)floorY-=Math.max(0,76-H*(H<=675?.027:.035))
  h=Math.min(H*(W<620?.54:.541),W*1.04)
  if(W<=780&&H>480)h=Math.min(h,(floorY-H*.175)/1.11)
+ if(pure){
+  h=Math.min(H*.716,W*1.06)
+  floorY=(H+h)*.5
+ }
  topY=floorY-h
  C.width=bg.width=Math.round(W*D);C.height=bg.height=Math.round(H*D)
  for(let c of [g,b])c.setTransform(D,0,0,D,0,0)
@@ -387,7 +391,7 @@ function gallery(age){
  const n=photos.length
  hit=[];if(!n)return
  let cols=W>H?Math.min(4,n):Math.min(n,n>6?3:2),rows=Math.ceil(n/cols),cell=Math.min(W*.92/cols,Math.min(H*.61,floorY-H*.15)/rows,252)
- photos.forEach(({im},i)=>{
+ photos.forEach(({im,video},i)=>{
   let row=Math.floor(i/cols),count=Math.min(cols,n-row*cols),y=n===1?.52:.225+.63*i/(n-1),a=treeRot+i*2.4
   let x=cx+h*y*.333*Math.sin(a),Y=topY+y*h,w=h*(n<4?.139:.099)
   x+=(cx+(i%cols-(count-1)/2)*cell-x)*scatter;Y+=((floorY+H*.15)*.5+(row-(rows-1)/2)*cell-Y)*scatter;w+=(cell*.84-w)*scatter
@@ -399,6 +403,10 @@ function gallery(age){
   g.shadowColor='#000c';g.shadowBlur=13;g.fillRect(-w*.5,-w*.5,w,w);g.shadowBlur=0
   const m=Math.min(im.naturalWidth,im.naturalHeight)
   g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,-w*.46,-w*.46,w*.92,w*.92)
+  if(video){
+   dot(g,0,0,w*.16,'#061319b3')
+   path(g,[[-w*.045,-w*.08],[w*.087,0],[-w*.045,w*.08]],'#fff0be')
+  }
   star(g,w*.46,-w*.46,w*.09,'#fff5cc')
   g.restore()
  })
@@ -416,37 +424,29 @@ for(let p of particles){let t=T-p.t,k=1-Math.exp(-2*t);g.globalAlpha=1-t/1.8;g.s
 let previous=0
 function frame(ms){
  requestAnimationFrame(frame)
- if(!sprites.flash||ms-previous<(cameraOn?32:19))return
+ if(!sprites.flash||ms-previous<(view.open||lesson.open?140:cameraOn?32:19))return
  let dt=Math.min(.1,(ms-previous)/1000);previous=ms;T=ms/1000
  g.drawImage(bg,0,0,W,H)
  if(state==='end'){fireworks();snow();return}
  let age=T-start
  scatter+=(target-scatter)*(1-Math.exp(-dt*3.8))
- tree(age);snow()
+ tree(age);snow();drawAim()
  if(state==='tree'&&age>1.25)$('foot').hidden=false
 }
 const music=$('music'),sound=$('sound')
 let enabled=true
 function label(){sound.setAttribute('aria-pressed',String(enabled));sound.classList.toggle('playing',enabled&&!music.paused)}
-function playMusic(){if(enabled)music.play().then(label).catch(()=>{enabled=false;label()})}
+function playMusic(){if(enabled&&(clip.paused||!items[idx]?.hasAudio))music.play().then(label).catch(()=>{enabled=false;label()})}
 sound.onclick=()=>{enabled=!enabled;if(enabled)playMusic();else music.pause();label()}
 function spread(v){
  target=v
  $('spread').textContent=v?'合成树':photos.length?'展开相册':'星光散开'
- if(!cameraOn)$('hint').textContent=v?(photos.length?'点照片看留言':'轻触星光，重新聚合'):(photos.length?'点照片看留言 · 双指展开':'滑动旋转 · 双指展开星光')
+ if(!cameraOn)$('hint').textContent=v?(photos.length?'点照片或视频':'轻触星光，重新聚合'):(photos.length?'点照片或视频 · 双指展开':'滑动旋转 · 双指展开星光')
 }
 $('open').onclick=()=>{playMusic();state='tree';start=T;$('first').hidden=true;spread(0)}
 $('spread').onclick=()=>spread(1-target)
 $('last').onclick=()=>{stopCam();state='end';burst=0;$('foot').hidden=true;$('end').hidden=false}
 $('again').onclick=()=>{state='gift';$('end').hidden=true;$('first').hidden=false;scatter=target=spin=0;particles=[]}
-function show(i){
- if(!photos.length)return
- idx=(i+photos.length)%photos.length
- $('pic').src=photos[idx].src;$('words').textContent=photos[idx].note
- $('prev').hidden=$('next').hidden=photos.length===1
- if(!$('view').open)$('view').showModal()
-}
-$('close').onclick=()=>$('view').close();$('next').onclick=()=>show(idx+1);$('prev').onclick=()=>show(idx-1)
 let drag,pinchStart
 const touches=new Map()
 C.addEventListener('pointerdown',e=>{
@@ -466,6 +466,7 @@ C.onpointerdown=e=>{drag=touches.size>1?null:[e.clientX,e.clientY,spin];C.setPoi
 C.onpointermove=e=>{if(drag&&!target)spin=drag[2]+(e.clientX-drag[0])*.013}
 C.onpointerup=e=>{
  if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<12){
+  if(pure){drag=null;cleanMode(false);return}
   if(state==='gift'&&!$('open').hidden)$('open').click()
   else if(state==='tree'&&T-start>1.25){
    let item=hit.slice().reverse().find(p=>Math.abs(e.clientX-p.x)<Math.max(20,p.w*.55)&&Math.abs(e.clientY-p.y)<Math.max(20,p.w*.55))

@@ -6,7 +6,8 @@ import sys
 root = Path(__file__).resolve().parent
 target = Path(sys.argv[1]) if len(sys.argv)>1 else root / 'noel.zip'
 files = ['index.html','THIRD_PARTY.txt','noel.mp3','vision/LICENSE',
-         'vision/vision_bundle.mjs','vision/hand.task']
+         'vision/vision_bundle.mjs','vision/hand.task',
+         'reel/ice.jpg','reel/rose.jpg','reel/heart.jpg','reel/starfall.mp4']
 for name in ('vision_wasm_internal','vision_wasm_nosimd_internal'):
     files.extend('vision/'+name+ext for ext in ['.js','.wasm'])
 html = (root/'index.html').read_text()
@@ -27,6 +28,8 @@ with ZipFile(target,'w',ZIP_DEFLATED,compresslevel=7) as archive:
   Cache-Control: public, max-age=604800
 /vision/vision_bundle.mjs
   Content-Type: application/javascript
+/reel/*
+  Cache-Control: public, max-age=604800
 /noel.mp3
   Cache-Control: public, max-age=604800
 ''')
