@@ -1,17 +1,19 @@
-# 星夜来信
+# 星夜来信 · Starlit Noël
 
-[拆礼物](https://kurumi-tao.github.io/starlit-noel/) · [上传照片和制作贺卡](https://kurumi-tao.github.io/starlit-noel/#make)
+只读的互动圣诞树。点亮灯串、滑动旋转，双指展开星光或查看照片，再看烟花下的祝福。
 
-直接打开首页，或在地址末尾加 `#昵称` 查看署名版。要加入照片和祝福，请通过制作页生成完整链接。每次生成都会得到独立的一份，请保留完整链接或二维码。普通访问无需相机，手势模式需要 HTTPS、相机权限和在线模型。
+[鎏金](https://kurumi-tao.github.io/starlit-noel/) · [冰蓝](https://kurumi-tao.github.io/starlit-noel/?scene=ice) · [玫瑰](https://kurumi-tao.github.io/starlit-noel/?scene=rose)
 
-## 数据与分享
+## 相机
 
-- 照片在浏览器内缩放、转成 JPEG。仅在点击生成时，将照片与正文用 Web Crypto AES-GCM 加密后上传。链接包含打开礼物所需的密钥，任何收到完整链接的人都能查看及另存。不要将敏感内容、私人链接或导出的贺卡提交至本仓库。
-- 最多 8 张，分享后 30 天停止读取。过期记录在下一次上传时清理。生成结果窗口可以撤回当次分享，不能收回已另存的文件。离线文件内嵌未加密照片，离线版无到期限制。
-- 线上接口使用隔离的 Supabase schema，浏览器无直接表访问权限。后端仅保存密文、凭据的摘要、用于限制写入频率的来源摘要以及时间字段。服务端密钥仅通过托管环境注入。
+仅主动点「开启手势」才请求前置摄像头，取景与手部识别在设备上完成。张掌展开、握拳收拢。有照片时捏合查看照片。在后台或关闭时释放摄像头。不支持相机的浏览器可以使用触屏或按钮。
 
-## 维护
+## 分享
 
-使用 Node 22+ 运行 `npm ci` 和 `node build.mjs`，从 web 目录生成首页。用 `python3 -m http.server 8080 --bind 127.0.0.1` 本机预览。页面和音乐放在站点根目录。修改后同步 main 和 gh-pages 分支。
+网页只读，建卡需要服务端校验制作凭证。分享链接含解密密钥，收到完整链接的人可以查看及保存。专属照片卡的链接 30 天有效，过期记录在下次建卡时清理。不要向本仓库提交私人资料、链接、凭证或照片。
 
-自行部署时，请使用自己的 Supabase 项目执行 backend/cards.sql 并发布 backend/index.ts 为 noel-gift 函数，修改 web/share.js 顶部的站点及接口地址后重新构建。函数自身校验访问凭据，无需让访客登录。不要把 service_role 密钥放入前端。
+## 构建
+
+使用 Node 22+ 执行 npm ci 和 node build.mjs，随后在本地通过静态服务器预览。部署 HTTPS 时发布 index.html、noel.mp3、vision 目录和 THIRD_PARTY.txt。浏览器首次开启手势时加载 MediaPipe，模型和运行库有同源备份，下载的模型和 WASM 按构建摘要校验。
+
+自行部署时使用独立的 Supabase 项目，应用 backend/cards.sql，并从 backend/index.ts 部署 noel-gift 函数。配置服务端 NOEL_ISSUER_SHA256 为制作凭证的 SHA-256 摘要，前端在 web/share.js 里指定自己的读取接口。保管好凭证和密钥。页面不提供上传和生成入口。

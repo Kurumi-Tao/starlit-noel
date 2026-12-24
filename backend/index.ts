@@ -1,4 +1,4 @@
-// Stateless capability authorization. The browser retains a separate AES key.
+// Stateless capability authorization. Recipients hold the decryption key. Issuance also requires an owner credential.
 const headers={
   'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'POST, OPTIONS',
   'Access-Control-Allow-Headers':'content-type, x-noel-ticket, x-noel-remove',
@@ -21,6 +21,9 @@ Deno.serve(async(req:Request)=>{
      (operation!=='open'&&!valid(remove)))return response('',401)
   let parcel=''
   if(operation==='seal'){
+   const owner=Deno.env.get('NOEL_ISSUER_SHA256') || '__DEPLOY_ISSUER_DIGEST__'
+   const token=req.headers.get('x-noel-issuer')||''
+   if(!/^[a-f0-9]{64}$/.test(token)||await digest(token)!==owner)return response('',403)
    const n=Number(req.headers.get('content-length'))
    if(!n||n>2600000)return response('',413)
    parcel=await req.text()
